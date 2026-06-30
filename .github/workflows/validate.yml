@@ -1,0 +1,46 @@
+name: Validate CDK
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate:
+    name: Build · Test · Synth
+    runs-on: ubuntu-latest
+
+    env:
+      # Dummy values for synth-only validation — not used for deployment
+      CDK_DEFAULT_ACCOUNT: '123456789012'
+      CDK_DEFAULT_REGION: ap-southeast-1
+      CREATOR_EMAIL: ci@placeholder.local
+      ALERT_EMAIL: ci@placeholder.local
+      CONTACT_EMAIL: ci@placeholder.local
+      CONTACT_PHONE: '+00-000-000-0000'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npm test
+
+      - name: CDK synth — validate all stacks
+        run: npm run synth -- --context stage=dev

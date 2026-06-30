@@ -1,0 +1,43 @@
+#!/bin/sh
+#
+# pre-commit: block unsigned commits on this repository.
+#
+# This repo manages AWS root account infrastructure. Every commit must be
+# GPG-signed so changes are traceable to a verified identity.
+#
+# One-time setup (run once per developer machine):
+#   gpg --full-generate-key
+#   gpg --list-secret-keys --keyid-format=long   # copy the key ID
+#   git config --global user.signingkey <KEY_ID>
+#   git config --global commit.gpgsign true
+#   git config --global gpg.program gpg
+
+SIGN_ENABLED=$(git config --get commit.gpgsign 2>/dev/null)
+SIGN_KEY=$(git config --get user.signingkey 2>/dev/null)
+
+if [ "$SIGN_ENABLED" != "true" ] && [ "$SIGN_ENABLED" != "1" ]; then
+  echo ""
+  echo "  ERROR: GPG commit signing is not enabled."
+  echo ""
+  echo "  This repository requires signed commits."
+  echo "  Run the following to enable it:"
+  echo ""
+  echo "    git config --global commit.gpgsign true"
+  echo ""
+  exit 1
+fi
+
+if [ -z "$SIGN_KEY" ]; then
+  echo ""
+  echo "  ERROR: No GPG signing key is configured."
+  echo ""
+  echo "  Generate a key and register it:"
+  echo ""
+  echo "    gpg --full-generate-key"
+  echo "    gpg --list-secret-keys --keyid-format=long"
+  echo "    git config --global user.signingkey <KEY_ID>"
+  echo ""
+  exit 1
+fi
+
+exit 0

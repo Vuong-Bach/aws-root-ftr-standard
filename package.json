@@ -2,19 +2,29 @@
   "name": "cdk-templates",
   "version": "0.1.0",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "build": "tsc",
     "watch": "tsc -w",
     "test": "jest",
-    "cdk": "cdk"
+    "cdk": "cdk",
+    "synth": "cdk synth",
+    "deploy:dev": "cdk deploy --context stage=dev",
+    "deploy:staging": "cdk deploy --context stage=staging",
+    "deploy:prod": "cdk deploy --context stage=prod",
+    "lint": "eslint 'bin/**/*.ts' 'lib/**/*.ts' 'test/**/*.ts'",
+    "lint:fix": "eslint 'bin/**/*.ts' 'lib/**/*.ts' 'test/**/*.ts' --fix"
   },
   "devDependencies": {
     "@types/jest": "^30",
     "@types/node": "^24.10.1",
+    "aws-cdk": "2.1128.1",
+    "dotenv": "^17.4.2",
+    "eslint": "^10.6.0",
     "jest": "^30",
     "ts-jest": "^29",
-    "aws-cdk": "2.1128.1",
     "ts-node": "^10.9.2",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.62.1"
   },
   "dependencies": {
     "aws-cdk-lib": "^2.260.0",
